@@ -1,2 +1,38 @@
-# vim-browser-extension
-Keyboard-first navigation for Chrome.
+# Vim Browser
+
+Vim-style keyboard navigation for Chrome. An independent Manifest V3 extension inspired by Vimium, written from scratch with no runtime dependencies.
+
+## Install v0.1.0
+
+1. Download this branch as a ZIP using GitHub's **Code** menu, then extract it. If you have a local clone, use the repository folder directly.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the folder containing `manifest.json`.
+4. Reload an ordinary web page you already had open. Use **f** to show link hints. Click the extension's toolbar icon for the full shortcut list and per-site exclusions.
+
+## Shortcuts
+
+| Keys | What they do |
+| --- | --- |
+| `f` | Show letter hints on visible links and controls. Type a hint to follow the link or activate the control. |
+| `j` / `k` | Scroll down / up. |
+| `d` / `u` | Scroll half a page down / up. |
+| `gg` / `G` | Jump to the top / bottom of the page. |
+| `J` / `K` | Previous / next tab in the current window, wrapping at the ends. |
+| `x` / `X` | Close the current unpinned tab / restore the last closed tab or window. |
+| `H` / `L` | Go back / forward in the current tab's history. |
+| `o` | Open a URL or search using Chrome's default search engine, in the current tab. |
+| `/` | Find text on the page. Enter finds the next match; Shift+Enter finds the previous one. |
+| `n` / `N` | Repeat the last find forwards / backwards. |
+| `Esc` | Close the overlay or cancel hints. |
+
+Use Shift for capital letters. Page shortcuts pause in editable fields. In settings, add `example.org` to disable shortcuts on that hostname, or `*.example.org` to disable them on subdomains. Add both to exclude the whole domain.
+
+## Privacy and limits
+
+Vim Browser uses page access on HTTP and HTTPS to show keyboard hints, scroll and find text. It does not collect browsing data or make network requests itself. Exclusions are saved in local Chrome extension storage. An explicit search goes to Chrome's default search provider. The browser's session permission is used to restore closed tabs and windows.
+
+Chrome blocks extensions from running on internal pages and some protected sites, including the Chrome Web Store. This version works in the main document only. It does not support hints inside frames or website shadow roots, scrollable subpanels, custom keybindings or full Vimium parity. Hints cover up to 500 visible controls.
+
+## Check
+
+With Node.js 18 or newer, run `node --test core.test.cjs` from the repo folder. The extension does not need a build step.

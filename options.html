@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vim Browser settings</title>
+  <link rel="stylesheet" href="options.css">
+  <script defer src="core.js"></script>
+  <script defer src="options.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Chrome extension <span id="version"></span></p>
+      <h1>Vim Browser</h1>
+      <p>Use the keyboard to browse. Press <kbd>f</kbd> on a web page to get started.</p>
+    </header>
+    <section aria-labelledby="sites-title">
+      <h2 id="sites-title">Disabled sites</h2>
+      <p id="site-help">Enter one hostname per line. Use <code>example.org</code> for a single hostname, or <code>*.example.org</code> for all its subdomains.</p>
+      <form id="sites-form">
+        <label for="sites">Hostnames</label>
+        <textarea id="sites" rows="4" maxlength="8192" aria-describedby="site-help" spellcheck="false" placeholder="example.org" disabled></textarea>
+        <div class="form-actions">
+          <button id="save" type="submit" disabled>Save exclusions</button>
+          <span role="status" id="status"></span>
+        </div>
+      </form>
+    </section>
+    <section aria-labelledby="keys-title">
+      <h2 id="keys-title">Keybindings</h2>
+      <dl>
+        <dt><kbd>f</kbd></dt><dd>Show hints for visible links and controls. Type the letters to open or activate one.</dd>
+        <dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Scroll down or up.</dd>
+        <dt><kbd>d</kbd> <kbd>u</kbd></dt><dd>Scroll half a page down or up.</dd>
+        <dt><kbd>g</kbd><kbd>g</kbd> <kbd>G</kbd></dt><dd>Go to the top or bottom of the page.</dd>
+        <dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>Switch to the previous or next tab in this window.</dd>
+        <dt><kbd>x</kbd> <kbd>X</kbd></dt><dd>Close this tab (except pinned tabs) or restore the most recently closed tab or window.</dd>
+        <dt><kbd>H</kbd> <kbd>L</kbd></dt><dd>Go back or forward in this tab's history.</dd>
+        <dt><kbd>o</kbd></dt><dd>Open a URL or use Chrome's default search engine in this tab.</dd>
+        <dt><kbd>/</kbd></dt><dd>Find text on the page. Enter finds the next match; Shift+Enter finds the previous one.</dd>
+        <dt><kbd>n</kbd> <kbd>N</kbd></dt><dd>Repeat the last find forwards or backwards.</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Dismiss hints or close the overlay.</dd>
+      </dl>
+      <p class="footnote">Capital letters use Shift. Page shortcuts pause in editable fields and do not run on Chrome's own pages.</p>
+    </section>
+  </main>
+</body>
+</html>

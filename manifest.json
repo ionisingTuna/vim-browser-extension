@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Vim Browser",
+  "version": "0.1.0",
+  "description": "Browse with Vim-style shortcuts and keyboard link hints.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage", "sessions", "search"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_title": "Vim Browser settings"},
+  "options_ui": {"page": "options.html", "open_in_tab": true},
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["core.js", "content.js"],
+    "run_at": "document_idle"
+  }]
+}

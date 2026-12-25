@@ -2,6 +2,12 @@
 
 Vim-style keyboard navigation for Chrome. An independent Manifest V3 extension inspired by Vimium, written from scratch with no runtime dependencies.
 
+## Preview
+
+[Watch the short promo video](./vim-browser-demo.mp4) · [Link hints](./vim-browser-hints.png) · [Find in page](./vim-browser-find.png) · [Settings](./vim-browser-settings.png)
+
+![Vim Browser showing the find overlay and a highlighted result](./vim-browser-find.png)
+
 ## Install v0.1.0
 
 1. Download this branch as a ZIP using GitHub's **Code** menu, then extract it. If you have a local clone, use the repository folder directly.
@@ -35,4 +41,12 @@ Chrome blocks extensions from running on internal pages and some protected sites
 
 ## Check
 
-With Node.js 18 or newer, run `node --test core.test.cjs` from the repo folder. The extension does not need a build step.
+The extension does not need a build step or runtime dependencies. To run the same checks as CI, use Node.js 22:
+
+```sh
+npm ci --ignore-scripts
+npm run typecheck
+npm test
+```
+
+The TypeScript compiler checks strict JSDoc types on every implementation file. `npm test` checks hint labels, site exclusions, destination parsing, tab cycling and the manifest.

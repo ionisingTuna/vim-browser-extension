@@ -3,6 +3,7 @@
 const VimCore = (() => {
   const alphabet = 'asdfjklqweruiopcvnm';
 
+  /** @param {number} count */
   function hintLabels(count) {
     let width = 1;
     while (alphabet.length ** width < count) width++;
@@ -16,6 +17,7 @@ const VimCore = (() => {
     });
   }
 
+  /** @param {string} value */
   function hostnamePattern(value) {
     const input = value.trim().toLowerCase();
     if (!input || /[\s:/?#@\\]/u.test(input)) throw new Error('Enter a hostname, such as example.org.');
@@ -27,11 +29,15 @@ const VimCore = (() => {
     return wildcard ? `*.${hostname}` : hostname;
   }
 
+  /** @param {string} hostname @param {readonly string[]} patterns */
   function isExcluded(hostname, patterns) {
     const host = hostname.toLowerCase().replace(/\.$/u, '');
     return patterns.some(pattern => pattern.startsWith('*.') ? host.endsWith(`.${pattern.slice(2)}`) : host === pattern);
   }
 
+  /** @param {string} value
+   * @returns {{type: 'empty' | 'invalid'} | {type: 'url' | 'search', value: string}}
+   */
   function destination(value) {
     const input = value.trim();
     if (!input) return {type: 'empty'};
@@ -48,6 +54,7 @@ const VimCore = (() => {
     return {type: 'search', value: input};
   }
 
+  /** @param {number} index @param {number} delta @param {number} count */
   function neighbourIndex(index, delta, count) {
     return count ? (index + delta + count) % count : -1;
   }

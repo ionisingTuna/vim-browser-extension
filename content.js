@@ -3,13 +3,18 @@
 (() => {
   const editable = 'input, textarea, select, [role="textbox"], [role="searchbox"], [role="combobox"], [role="spinbutton"]';
   const clickable = 'a[href], area[href], button, summary, input:not([type="hidden"]), textarea, select, [role="button"], [role="link"], [onclick]';
-  const tabActions = {J: 'previous', K: 'next', x: 'close', X: 'restore', H: 'back', L: 'forward'};
+  /** @type {ReadonlyMap<string, VimAction>} */
+  const tabActions = new Map([['J', 'previous'], ['K', 'next'], ['x', 'close'], ['X', 'restore'], ['H', 'back'], ['L', 'forward']]);
   const scrollKeys = new Set(['j', 'k', 'd', 'u', 'g', 'G']);
   let enabled = false;
   let settingsRevision = 0;
+  /** @type {Mode | null} */
   let mode = null;
+  /** @type {HTMLDivElement | null} */
   let host = null;
+  /** @type {HTMLInputElement | null} */
   let field = null;
+  /** @type {{target: HTMLElement | SVGElement, label: string, badge: HTMLSpanElement}[]} */
   let rows = [];
   let prefix = '';
   let gTime = -Infinity;
@@ -26,6 +31,7 @@
     .legend { position: absolute; bottom: 12px; left: 12px; border-radius: 6px; background: #172033; color: #f9fafb; padding: 7px 10px; font: 13px system-ui, sans-serif; }
   `;
 
+  /** @param {KeyboardEvent} event */
   function stop(event) {
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -40,8 +46,9 @@
     host = null;
   }
 
+  /** @param {unknown} exclusions */
   function setExclusions(exclusions) {
-    enabled = !VimCore.isExcluded(location.hostname, Array.isArray(exclusions) ? exclusions : []);
+    enabled = !VimCore.isExcluded(location.hostname, Array.isArray(exclusions) ? exclusions.filter(item => typeof item === 'string') : []);
     if (!enabled) { close(); gTime = -Infinity; }
   }
 
@@ -55,6 +62,7 @@
     if (!settingsRevision) setExclusions(exclusions);
   }).catch(() => {});
 
+  /** @param {Mode} nextMode */
   function makeUi(nextMode) {
     close();
     mode = nextMode;
@@ -67,6 +75,7 @@
     return shadow;
   }
 
+  /** @param {Element} element */
   function hintRect(element) {
     if (element.closest('[inert], [aria-hidden="true"], [disabled], [aria-disabled="true"]')) return null;
     const style = getComputedStyle(element);
@@ -87,7 +96,7 @@
     const targets = [];
     for (const target of document.querySelectorAll(clickable)) {
       const rect = hintRect(target);
-      if (rect) targets.push({target, ...rect});
+      if (rect && (target instanceof HTMLElement || target instanceof SVGElement)) targets.push({target, ...rect});
       if (targets.length === 500) break;
     }
     const shadow = makeUi('hints');
@@ -123,17 +132,21 @@
     shadow.append(legend);
   }
 
+  /** @param {HTMLElement | SVGElement} target */
   function activate(target) {
     if (!target.isConnected) return;
     const focusable = target.matches('input, textarea, select, button, a[href], summary, [tabindex]');
     if (focusable) target.focus({preventScroll: true});
-    target.click();
+    if (target instanceof HTMLElement) target.click();
+    else target.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
   }
 
+  /** @param {VimAction} action @param {string} [value] */
   function send(action, value) {
     chrome.runtime.sendMessage({channel: 'vim-browser', action, value}).catch(() => {});
   }
 
+  /** @param {string} query @param {boolean} backwards */
   function find(query, backwards) {
     if (!query || typeof window.find !== 'function') return false;
     const matched = window.find(query, false, backwards, true, false, false, false);
@@ -141,6 +154,7 @@
     return matched;
   }
 
+  /** @param {'open' | 'find'} nextMode */
   function showPrompt(nextMode) {
     const shadow = makeUi(nextMode);
     const panel = document.createElement('section');
@@ -172,7 +186,7 @@
       event.stopPropagation();
       if (!event.isTrusted || event.isComposing || event.key !== 'Enter') return;
       event.preventDefault();
-      const value = field.value.trim();
+      const value = field?.value.trim();
       if (!value) return;
       if (nextMode === 'open') {
         if (VimCore.destination(value).type === 'invalid') {
@@ -188,6 +202,7 @@
     });
   }
 
+  /** @param {string} key */
   function scrollByKey(key) {
     const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     const amt = key === 'j' || key === 'k' ? 72 : Math.round(innerHeight / 2);
@@ -226,11 +241,12 @@
       }
       return;
     }
-    if (event.composedPath().some(node => node instanceof Element && (node.isContentEditable || node.matches(editable))) || document.designMode === 'on') {
+    if (event.composedPath().some(node => node instanceof Element && (node instanceof HTMLElement && node.isContentEditable || node.matches(editable))) || document.designMode === 'on') {
       gTime = -Infinity;
       return;
     }
-    if (!scrollKeys.has(key) && !Object.hasOwn(tabActions, key) && !['f', 'o', '/', 'n', 'N'].includes(key)) {
+    const action = tabActions.get(key);
+    if (!scrollKeys.has(key) && !action && !['f', 'o', '/', 'n', 'N'].includes(key)) {
       gTime = -Infinity;
       return;
     }
@@ -247,7 +263,7 @@
       if (key === 'f') showHints();
       else if (key === 'o' || key === '/') showPrompt(key === 'o' ? 'open' : 'find');
       else if (key === 'n' || key === 'N') find(lastFind, key === 'N');
-      else send(tabActions[key]);
+      else if (action) send(action);
     }
   }, true);
 

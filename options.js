@@ -2,17 +2,21 @@
 
 const form = document.getElementById('sites-form');
 const sites = document.getElementById('sites');
-const status = document.getElementById('status');
+const saveStatus = document.getElementById('status');
 const save = document.getElementById('save');
-document.getElementById('version').textContent = `v${chrome.runtime.getManifest().version}`;
+const version = document.getElementById('version');
+if (!version || !(form instanceof HTMLFormElement) || !(sites instanceof HTMLTextAreaElement) || !(save instanceof HTMLButtonElement) || !saveStatus) {
+  throw new Error('Vim Browser settings could not start.');
+}
+version.textContent = `v${chrome.runtime.getManifest().version}`;
 
 chrome.storage.local.get({exclusions: []}).then(({exclusions}) => {
-  sites.value = exclusions.join('\n');
+  sites.value = Array.isArray(exclusions) ? exclusions.filter(item => typeof item === 'string').join('\n') : '';
   sites.disabled = false;
   save.disabled = false;
-}).catch(() => { status.textContent = 'Could not load exclusions. Reopen settings and try again.'; });
+}).catch(() => { saveStatus.textContent = 'Could not load exclusions. Reopen settings and try again.'; });
 
-sites.addEventListener('input', () => { status.textContent = ''; });
+sites.addEventListener('input', () => { saveStatus.textContent = ''; });
 form.addEventListener('submit', async event => {
   event.preventDefault();
   save.disabled = true;
@@ -20,8 +24,8 @@ form.addEventListener('submit', async event => {
     const exclusions = [...new Set(sites.value.split('\n').filter(line => line.trim()).map(VimCore.hostnamePattern))];
     await chrome.storage.local.set({exclusions});
     sites.value = exclusions.join('\n');
-    status.textContent = 'Saved. Open pages update immediately.';
+    saveStatus.textContent = 'Saved. Open pages update immediately.';
   } catch (error) {
-    status.textContent = `Not saved. ${error.message}`;
+    saveStatus.textContent = `Not saved. ${error instanceof Error ? error.message : 'Try again.'}`;
   } finally { save.disabled = false; }
 });

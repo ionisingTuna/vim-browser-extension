@@ -2,6 +2,8 @@
 
 Vim-style keyboard navigation for Chrome. An independent Manifest V3 extension inspired by Vimium, written from scratch with no runtime dependencies.
 
+[Project site and install guide](https://ionisingtuna.github.io/vim-browser-extension/)
+
 ## Preview
 
 [Watch the short promo video](./vim-browser-demo.mp4) · [Link hints](./vim-browser-hints.png) · [Find in page](./vim-browser-find.png) · [Settings](./vim-browser-settings.png)
